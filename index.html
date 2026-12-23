@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Three Heroes</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:system-ui,sans-serif;color:white;
+ background:linear-gradient(145deg,#102c3c,#17645c,#173b54);
+ min-height:100vh;text-align:center;padding:20px;
+}
+main{max-width:650px;margin:auto}
+h1{font-size:clamp(38px,9vw,58px);color:#ffd166;margin:18px 0 5px;text-shadow:3px 4px #713c16}
+.subtitle{color:#d9f4e8}
+.team{display:flex;justify-content:center;gap:10px;margin:25px 0}
+.hero{
+ flex:1;background:#ffffff18;border:1px solid #ffffff44;
+ border-radius:18px;padding:14px 5px;
+ box-shadow:0 8px 20px #071d2c55;
+}
+.face{font-size:42px}
+.hero b{display:block}
+.hero small{color:#d6e9e6}
+.panel{
+ background:#fff8e9;color:#243b43;border-radius:22px;
+ padding:22px;margin-top:18px;box-shadow:0 12px 30px #061b2a66;
+}
+h2{margin:5px}
+button{
+ border:0;border-radius:13px;padding:13px 15px;
+ font-size:16px;font-weight:800;cursor:pointer;
+}
+.answer{background:#e3eee9;color:#183d3b;margin:5px;width:45%}
+.answer:active{transform:scale(.97)}
+.mainbtn{background:#f5b938;color:#243b43;width:100%;margin-top:14px}
+#feedback{font-weight:bold;min-height:28px;margin-top:12px}
+.stars{color:#a66b00;font-weight:900}
+.progress{background:#d7e4df;height:10px;border-radius:20px;overflow:hidden;margin:15px 0}
+#bar{height:100%;width:0;background:#239b72;transition:.3s}
+footer{font-size:12px;color:#c9e1dc;margin:25px}
+</style>
+</head>
+<body>
+<main>
+ <div>🌿 A FAMILY ADVENTURE 🌿</div>
+ <h1>THE THREE HEROES</h1>
+ <div class="subtitle">Adventure • Learn • Grow</div>
+
+ <div class="team">
+  <div class="hero"><div class="face">🧭</div><b>Azeem</b><small>Captain</small></div>
+  <div class="hero"><div class="face">🔍</div><b>Nazim</b><small>Detective</small></div>
+  <div class="hero"><div class="face">🦋</div><b>Nyha</b><small>Explorer</small></div>
+ </div>
+
+ <div class="stars">⭐ Stars earned: <span id="stars">0</span></div>
+
+ <section class="panel">
+  <div>🗺️ MISSION 001</div>
+  <h2 id="title">The Magic Jungle</h2>
+  <div class="progress"><div id="bar"></div></div>
+  <p id="who"><b>Azeem's Challenge</b></p>
+  <h3 id="question">What number comes next?</h3>
+  <p id="hint">2, 4, 8, 16, ...</p>
+  <div id="answers"></div>
+  <div id="feedback"></div>
+  <button class="mainbtn" id="next" hidden>Next Challenge ➜</button>
+ </section>
+
+ <section class="panel">
+  <h2>🏆 Our Team Promise</h2>
+  <p>Be kind. Think carefully. Help each other. Never give up!</p>
+  <p>After this mission, take a break and do something fun together offline.</p>
+ </section>
+ <footer>Made with love for Azeem, Nazim & Nyha ❤️</footer>
+</main>
+
+<script>
+const missions=[
+ {
+  who:"Azeem · Captain",
+  q:"What number comes next?",
+  hint:"2, 4, 8, 16, ...",
+  choices:["20","24","32","36"],
+  answer:"32",
+  explanation:"Excellent! Each number is doubled."
+ },
+ {
+  who:"Nazim · Detective",
+  q:"Which one does not belong?",
+  hint:"🐯 Tiger · 🦁 Lion · 🐘 Elephant · 🍌 Banana",
+  choices:["Tiger","Lion","Elephant","Banana"],
+  answer:"Banana",
+  explanation:"Correct! Banana is food, not an animal."
+ },
+ {
+  who:"Nyha · Little Explorer",
+  q:"Find the cat!",
+  hint:"Look carefully at the pictures.",
+  choices:["🐶 Dog","🐱 Cat","🐰 Rabbit","🐻 Bear"],
+  answer:"🐱 Cat",
+  explanation:"Meow! Wonderful discovery, Nyha!"
+ }
+];
+
+let current=0;
+let stars=Number(localStorage.getItem("threeHeroesStars")||0);
+let completed=JSON.parse(localStorage.getItem("threeHeroesDone")||"[]");
+
+const $=id=>document.getElementById(id);
+
+function render(){
+ $("stars").textContent=stars;
+ $("bar").style.width=(current/3*100)+"%";
+ $("feedback").textContent="";
+ $("next").hidden=true;
+
+ if(current>=missions.length){
+  $("title").textContent="Jungle Gate Unlocked! 🎉";
+  $("who").textContent="All Three Heroes";
+  $("question").textContent="You solved the jungle mystery together!";
+  $("hint").textContent="Now celebrate and take a screen break.";
+  $("answers").innerHTML="";
+  $("bar").style.width="100%";
+  $("next").hidden=false;
+  $("next").textContent="Play Again ↻";
+  return;
+ }
+
+ let m=missions[current];
+ $("title").textContent="The Magic Jungle";
+ $("who").textContent=m.who;
+ $("question").textContent=m.q;
+ $("hint").textContent=m.hint;
+ $("answers").innerHTML="";
+ $("next").textContent="Next Challenge ➜";
+
+ m.choices.forEach(choice=>{
+  let b=document.createElement("button");
+  b.className="answer";
+  b.textContent=choice;
+  b.onclick=()=>check(choice,b);
+  $("answers").appendChild(b);
+ });
+}
+
+function check(choice,button){
+ let m=missions[current];
+ if(choice===m.answer){
+  if(!completed.includes(current)){
+   stars++;
+   completed.push(current);
+   localStorage.setItem("threeHeroesStars",stars);
+   localStorage.setItem("threeHeroesDone",JSON.stringify(completed));
+  }
+  $("stars").textContent=stars;
+  $("feedback").textContent="⭐ "+m.explanation;
+  $("answers").querySelectorAll("button").forEach(b=>b.disabled=true);
+  $("next").hidden=false;
+ }else{
+  $("feedback").textContent="Try again, hero! You can do it 💪";
+ }
+}
+
+$("next").onclick=()=>{
+ if(current>=3){
+  current=0;
+  $("next").textContent="Next Challenge ➜";
+ }else current++;
+ render();
+};
+render();
+</script>
+</body>
+</html>
